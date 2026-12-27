@@ -97,3 +97,76 @@ if (practice) {
   if (location.hash === '#practice') practice.scrollIntoView();
 }
 
+
+const jobFilters = one('#team .filters');
+if (jobFilters) {
+  const bakers = all('.power');
+  const filter = button => {
+    const job = button.textContent;
+    all('button',jobFilters).forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    bakers.forEach(b => b.hidden = job !== '전체' && b.dataset.job !== job);
+    one('#found').textContent = job+' · 햄찌 '+bakers.filter(b => !b.hidden).length+'명';
+  };
+  all('button',jobFilters).forEach(b => b.addEventListener('click', () => filter(b)));
+  filter(one('button',jobFilters));
+  jobFilters.hidden=false;
+}
+
+function nextVisit(visits,heart,delivery,chat) {
+  const after = Math.min(100,heart+delivery+chat);
+  return {after,loyal:visits+1>=2 && after>=10};
+}
+function medalResult(goals,oven,topping,left,clear,mix,fold) {
+  const penalty = Math.min(600,55*clear+125*mix+65*fold);
+  const speed = Math.min(50,Math.floor(left));
+  const score = left<=0 ? 0 : Math.max(0,Math.min(1000,450+oven+topping+speed-penalty));
+  const rank = goals.filter(goal => score >= goal).length;
+  return {score,rank,speed,penalty};
+}
+all('.interactive').forEach(panel=>{
+  const value = id=>Number(one('#'+id,panel).value);
+  function renderResult(title,note) {
+    const strong=document.createElement('strong');
+    strong.textContent=title;
+    one('.receipt',panel).replaceChildren(strong,document.createTextNode(note));
+  }
+  function compute() {
+    all('input[type="range"]',panel).forEach(input => {
+      const amount=input.value+input.dataset.unit;
+      one('#'+input.id+'Value',panel).textContent=amount;
+      input.setAttribute('aria-valuetext',amount);
+      all('button',input.parentElement).forEach(b=>{
+        b.setAttribute('aria-disabled',String(input.value===(b.dataset.move==='1' ? input.max : input.min)));
+      });
+    });
+    if (one('#bond',panel)) {
+      const visits=value('visits'), heart=value('heart');
+      const {after,loyal}=nextVisit(visits,heart,value('delivery'),value('chat'));
+      const need=[];
+      if (!visits) need.push('완료 주문 한 번');
+      if (after<10) need.push('호감도 '+(10-after)+'점');
+      const status=loyal ? (visits>=2 && heart>=10 ? '단골 유지' : '오늘부터 단골!') : '단골까지 조금 더';
+      renderResult('호감도 '+after+'점 · '+status,'이번에 '+(after-heart)+'점 올라요. '+(loyal ? '두 조건을 모두 채웠어요.' : need.join('과 ')+'이 더 필요해요.'));
+    } else {
+      const goals=one('#event',panel).selectedOptions[0].dataset.goals.split(',').map(Number);
+      const left=value('left');
+      const {score,rank,speed,penalty}=medalResult(goals,value('oven'),value('topping'),left,value('clearBowl'),value('wrongMix'),value('fold'));
+      const grade=['메달 없음','동메달','은메달','금메달'];
+      if (!left) return renderResult('시간 초과 · 0점','제한 시간이 끝나기 전에 토핑을 골라야 해요.');
+      const gap=rank===3 ? '금메달 기준을 채웠어요.' : grade[rank+1]+'까지 '+(goals[rank]-score)+'점, 금메달까지 '+(goals[2]-score)+'점 더 필요해요.';
+      renderResult(score+'점 · '+grade[rank],'시간 보너스 '+speed+'점, 감점 '+penalty+'점. '+(rank===2 ? '금메달까지 '+(goals[2]-score)+'점 더 필요해요.' : gap));
+    }
+  }
+  all('[data-move]',panel).forEach(b => b.addEventListener('click',()=>{
+    const input=one('input',b.parentElement);
+    if (b.getAttribute('aria-disabled')==='true') return;
+    input.stepUp(Number(b.dataset.move));
+    compute();
+  }));
+  panel.addEventListener('input',compute);
+  panel.addEventListener('change',compute);
+  panel.hidden=false;
+  compute();
+  window.addEventListener('pageshow',compute);
+});
+
