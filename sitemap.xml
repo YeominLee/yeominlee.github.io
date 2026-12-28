@@ -1,7 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://yeominlee.github.io/</loc></url>
-  <url><loc>https://yeominlee.github.io/guide.html</loc></url>
+<urlset xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://yeominlee.github.io/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://yeominlee.github.io/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yeominlee.github.io/en/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://yeominlee.github.io/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://yeominlee.github.io/"/>
+  </url>
+  <url>
+    <loc>https://yeominlee.github.io/en/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://yeominlee.github.io/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yeominlee.github.io/en/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://yeominlee.github.io/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://yeominlee.github.io/"/>
+  </url>
+  <url>
+    <loc>https://yeominlee.github.io/ru/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://yeominlee.github.io/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yeominlee.github.io/en/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://yeominlee.github.io/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://yeominlee.github.io/"/>
+  </url>
+  <url>
+    <loc>https://yeominlee.github.io/guide.html</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://yeominlee.github.io/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yeominlee.github.io/en/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://yeominlee.github.io/ru/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://yeominlee.github.io/guide.html"/>
+  </url>
+  <url>
+    <loc>https://yeominlee.github.io/en/guide.html</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://yeominlee.github.io/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yeominlee.github.io/en/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://yeominlee.github.io/ru/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://yeominlee.github.io/guide.html"/>
+  </url>
+  <url>
+    <loc>https://yeominlee.github.io/ru/guide.html</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://yeominlee.github.io/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yeominlee.github.io/en/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://yeominlee.github.io/ru/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://yeominlee.github.io/guide.html"/>
+  </url>
   <url><loc>https://yeominlee.github.io/playbook.html</loc></url>
   <url><loc>https://yeominlee.github.io/recipes.html</loc></url>
   <url><loc>https://yeominlee.github.io/friends.html</loc></url>

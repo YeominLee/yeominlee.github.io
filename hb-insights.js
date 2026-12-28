@@ -8,7 +8,7 @@
   const by = name => document.getElementById(name);
   const live = location.origin === 'https://yeominlee.github.io' && window.top === window.self &&
     (game ? /^\/hamster-bakery\/(?:index\.html)?$/.test(location.pathname) :
-     /^\/(?:(?:index|guide|friends|bakers|recipes|journal|privacy|support|terms|playbook|contest|regulars|studio)\.html)?$/.test(location.pathname));
+     /^\/(?:(?:index|guide|friends|bakers|recipes|journal|privacy|support|terms|playbook|contest|regulars|studio)\.html|(?:en|ru)\/(?:(?:index|guide)\.html)?)?$/.test(location.pathname));
   if (window.__hbInsights) return;
   window.__hbInsights = true;
   const clock = () => performance.now();
@@ -54,6 +54,25 @@
       if (['check','devlog','reels','profile','launch','post','bakery','v63'].includes(campaign)) clean.searchParams.set('utm_campaign',campaign);
     }
     return {page_location:clean.href, page_referrer:ref, page_title:game?'햄찌의 작은 빵집 | 게임':document.title};
+  }
+  // Reuse the existing allowlist only after consent. No new storage or event.
+  // Restore clean hrefs on revocation, including when a page returns from bfcache.
+  const originals=new Map();
+  function campaignLinks() {
+    if (game || !live || !document.querySelector('header .language')) return;
+    const tracking=permitted && Date.now()<expires ? new URL(attribution().page_location).search : '';
+    if (!originals.size) {
+      for (const a of document.querySelectorAll('a[href]')) {
+        const href=a.getAttribute('href');
+        if (href.startsWith('#') || a.origin!==location.origin || a.search) continue;
+        if (/^\/(?:hamster-bakery\/|(?:(?:en|ru)\/)?(?:(?:index|guide)\.html)?)$/.test(a.pathname)) originals.set(a,href);
+      }
+    }
+    for (const [a,href] of originals) {
+      const u=new URL(href,location.href);
+      u.search=tracking;
+      a.setAttribute('href',tracking ? u.href : href);
+    }
   }
   function tag(){window.dataLayer.push(arguments);}
   function send(event,params={}) {
@@ -203,7 +222,7 @@
   function buildBox(css) {
     const box=make('section','hb-stat-box '+css), title=make('b',''), msg=make('span',''), details=make('a','');
     const actions=make('div','hb-stat-buttons'), deny=make('button',''), allow=make('button','');
-    details.href=(game?'../':'')+'privacy.html#analytics';
+    details.href='/privacy.html#analytics';
     details.target='_blank';details.rel='noopener noreferrer';
     deny.type=allow.type='button';
     deny.onclick=()=>select(false);allow.onclick=()=>select(true);
@@ -246,6 +265,7 @@
     expires=row?.until||0;
     if (permitted && !preference) enable(false);
     if (preference===true) enable(true);
+    campaignLinks();
     render();
   }
   function select(allow){

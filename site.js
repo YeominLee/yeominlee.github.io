@@ -6,11 +6,12 @@ const menuMode = matchMedia('(max-width:900px)');
 function menu(open) {
   toggle.hidden = !menuMode.matches;
   toggle.setAttribute('aria-expanded', String(open));
-  toggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+  toggle.setAttribute('aria-label', open ? (toggle.dataset.close || '메뉴 닫기') : (toggle.dataset.open || '메뉴 열기'));
   nav.classList.toggle('open', open);
 }
 nav.classList.add('enhanced');
 menu(false);
+nav.addEventListener('click', e => { if (e.target.closest('a') && nav.classList.contains('open')) menu(false); });
 toggle.addEventListener('click', () => menu(!nav.classList.contains('open')));
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && nav.classList.contains('open')) {
@@ -19,7 +20,7 @@ document.addEventListener('keydown', e => {
   }
 });
 document.addEventListener('click', e => {
-  if (!e.target.closest('header') && nav.classList.contains('open')) menu(false);
+  if ((!e.target.closest('header') || e.target.closest('header .language')) && nav.classList.contains('open')) menu(false);
 });
 if (menuMode.addEventListener) menuMode.addEventListener('change', () => menu(false));
 else menuMode.addListener(() => menu(false));
