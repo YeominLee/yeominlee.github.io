@@ -60,18 +60,22 @@
   const originals=new Map();
   function campaignLinks() {
     if (game || !live || !document.querySelector('header .language')) return;
-    const tracking=permitted && Date.now()<expires ? new URL(attribution().page_location).search : '';
+    const tracking=permitted && Date.now()<expires ? new URL(attribution().page_location).searchParams : null;
     if (!originals.size) {
       for (const a of document.querySelectorAll('a[href]')) {
         const href=a.getAttribute('href');
-        if (href.startsWith('#') || a.origin!==location.origin || a.search) continue;
+        if (href.startsWith('#') || a.origin!==location.origin) continue;
+        // Only the localized game links may already have a query.
+        if (a.search && !(a.pathname==='/hamster-bakery/' && /^\?lang=(en|ru)$/.test(a.search))) continue;
         if (/^\/(?:hamster-bakery\/|(?:(?:en|ru)\/)?(?:(?:index|guide)\.html)?)$/.test(a.pathname)) originals.set(a,href);
       }
     }
     for (const [a,href] of originals) {
       const u=new URL(href,location.href);
-      u.search=tracking;
-      a.setAttribute('href',tracking ? u.href : href);
+      if (tracking?.has('utm_source')) {
+        tracking.forEach((value,key)=>u.searchParams.set(key,value));
+        a.setAttribute('href',u.href);
+      } else a.setAttribute('href',href);
     }
   }
   function tag(){window.dataLayer.push(arguments);}
