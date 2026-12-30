@@ -117,12 +117,13 @@ function nextVisit(visits,heart,delivery,chat) {
   const after = Math.min(100,heart+delivery+chat);
   return {after,loyal:visits+1>=2 && after>=10};
 }
-function medalResult(goals,oven,topping,left,clear,mix,fold) {
-  const penalty = Math.min(600,55*clear+125*mix+65*fold);
-  const speed = Math.min(50,Math.floor(left));
-  const score = left<=0 ? 0 : Math.max(0,Math.min(1000,450+oven+topping+speed-penalty));
+function medalResult(goals,oven,topping,inTime,clear,mix,fold,beat,tier) {
+  const penalty = Math.min(600,55*clear+125*mix+65*fold+beat);
+  const heatLoss = Math.max(0,375-5*oven);
+  const orderLoss = topping===150 ? 0 : Math.floor(tier/3)*20;
+  const score = inTime ? Math.max(0,Math.min(1000,500+oven+topping-penalty-heatLoss-orderLoss)) : 0;
   const rank = goals.filter(goal => score >= goal).length;
-  return {score,rank,speed,penalty};
+  return {score,rank,penalty,heatLoss,orderLoss};
 }
 all('.interactive').forEach(panel=>{
   const value = id=>Number(one('#'+id,panel).value);
@@ -150,12 +151,14 @@ all('.interactive').forEach(panel=>{
       renderResult('호감도 '+after+'점 · '+status,'이번에 '+(after-heart)+'점 올라요. '+(loyal ? '두 조건을 모두 채웠어요.' : need.join('과 ')+'이 더 필요해요.'));
     } else {
       const goals=one('#event',panel).selectedOptions[0].dataset.goals.split(',').map(Number);
-      const left=value('left');
-      const {score,rank,speed,penalty}=medalResult(goals,value('oven'),value('topping'),left,value('clearBowl'),value('wrongMix'),value('fold'));
+      const entry=one('#event',panel).selectedOptions[0];
+      const inTime=value('deadline');
+      const {score,rank,penalty,heatLoss,orderLoss}=medalResult(goals,value('oven'),value('topping'),inTime,
+        value('clearBowl'),value('wrongMix'),value('fold'),value('beat'),Number(entry.dataset.tier));
       const grade=['메달 없음','동메달','은메달','금메달'];
-      if (!left) return renderResult('시간 초과 · 0점','제한 시간이 끝나기 전에 토핑을 골라야 해요.');
-      const gap=rank===3 ? '금메달 기준을 채웠어요.' : grade[rank+1]+'까지 '+(goals[rank]-score)+'점, 금메달까지 '+(goals[2]-score)+'점 더 필요해요.';
-      renderResult(score+'점 · '+grade[rank],'시간 보너스 '+speed+'점, 감점 '+penalty+'점. '+(rank===2 ? '금메달까지 '+(goals[2]-score)+'점 더 필요해요.' : gap));
+      if (!inTime) return renderResult('시간 초과 · 0점','시간 안에 심사대에 올려야 해요.');
+      const gap=rank===3 ? '금메달 기준을 채웠어요.' : grade[rank+1]+'까지 '+(goals[rank]-score)+'점 남았어요.';
+      renderResult(score+'점 · '+grade[rank],'손기술 감점 '+penalty+'점, 가열 추가 감점 '+heatLoss+'점, 주문 불일치 추가 감점 '+orderLoss+'점. '+gap);
     }
   }
   all('[data-move]',panel).forEach(b => b.addEventListener('click',()=>{
