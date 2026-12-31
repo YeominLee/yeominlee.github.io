@@ -176,7 +176,12 @@
   } else {
     document.addEventListener('click',e=>{
       const link=e.target.closest?.('a[href]');
-      if(link && link.origin===location.origin && link.pathname==='/hamster-bakery/') send('game_link_click');
+      if(link && link.origin===location.origin && link.pathname==='/hamster-bakery/') {
+        // Fixed placements only. Never pass the destination URL or visible link text.
+        const link_id=link.id==='play-first-order'?'first_order':link.id==='play-hero'?'hero':
+          link.closest('header')?'header':'other';
+        send('game_link_click',{link_id});
+      }
     },true);
   }
   const copy={
